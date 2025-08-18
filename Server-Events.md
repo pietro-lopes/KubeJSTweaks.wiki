@@ -30,70 +30,117 @@ Those are the accepted arguments
 - __dumpErroringRecipes()__
   - Enables dumping of erroring recipes for diagnostics.
 
+```js
+  event.dumpErroringRecipes()
+```
+
 - __fixCondition(Object obj)__
   - Migrates legacy `conditions` → `neoforge:conditions`
   - Rewrites `type` values from `forge:*` → `neoforge:*` recursively.
 
-Before:
-```json
-{
-  "type": "modid:recipe",
-  "conditions": [
-    { "type": "forge:tag_empty", "tag": "c:ingots/copper" },
-    { "type": "forge:not", "value": { "type": "forge:item_exists", "item": "minecraft:stick" } }
-  ]
-}
+```js
+  event.fixCondition([
+    "irons_spellbooks:patchouli_book",
+    "apotheosis:book",
+    /^silentgear:woodcutting\//,
+    "treetap:id_menril",
+    "treetap:id_menril_tfc"
+  ])
 ```
-After:
-```json
+Changes:
+```diff
 {
   "type": "modid:recipe",
-  "neoforge:conditions": [
-    { "type": "neoforge:tag_empty", "tag": "c:ingots/copper" },
-    { "type": "neoforge:not", "value": { "type": "neoforge:item_exists", "item": "minecraft:stick" } }
+- "conditions": [
++ "neoforge:conditions": [
+    {
+-     "type": "forge:tag_empty",
++     "type": "neoforge:tag_empty",
+      "tag": "c:ingots/copper"
+    },
+    {
+-     "type": "forge:not",
++     "type": "neoforge:not",
+      "value": {
+-       "type": "forge:item_exists",
++       "type": "neoforge:item_exists",
+        "item": "minecraft:stick"
+      }
+    }
   ]
 }
 ```
 
 - __fixItemAtKey(Object obj, String key)__
   - Within the top-level `key`, recursively replace `{ "item": "…" }` → `{ "id": "…" }`.
-  - Before → After (key = `ingredients`):
-```json
-{
-  "ingredients": [
-    { "item": "minecraft:stick" },
-    { "item": "minecraft:iron_ingot" }
-  ]
-}
+
+```js
+  event.fixItemAtKey([
+    /^create:crushing\/gloomslate_/,
+    /^create:crushing\/sculk_stone_/,
+    /^create:cutting\/.*echo_/
+  ],
+  "results")
 ```
-```json
+Changes (at key `results`)
+```diff
 {
+  "type": "create:crushing",
   "ingredients": [
-    { "id": "minecraft:stick" },
-    { "id": "minecraft:iron_ingot" }
+    {
+      "item": "deeperdarker:gloomslate_coal_ore"
+    }
+  ],
+  "processingTime": 250,
+  "results": [
+    {
+-     "item": "minecraft:coal",
++     "id": "minecraft:coal",
+      "count": 2
+    },
+    {
+      "chance": 0.75,
+-     "item": "minecraft:coal"
++     "id": "minecraft:coal"
+    },
+    {
+-     "item": "create:experience_nugget"
++     "id": "create:experience_nugget"
+    },
+    {
+      "chance": 0.125,
+-     "item": "deeperdarker:cobbled_gloomslate"
++     "id": "deeperdarker:cobbled_gloomslate"
+    }
+  ],
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "create"
+    }
   ]
 }
 ```
 
 - __disable(Object obj)__
-  - Disables recipes by merging a false condition via `NoOpEventJS`.
-  - Before → After:
-```json
-{
-  "type": "modid:recipe",
-  "result": { "item": "modid:thing" }
-}
+  - Disables recipes by creating/appending a false condition to `neoforge:conditions`.
+```js
+  event.disable(/^farmingforblockheads:market\//)
 ```
-```json
+```diff
 {
-  "type": "modid:recipe",
-  "result": { "item": "modid:thing" },
-  "neoforge:conditions": [ { "type": "neoforge:false" } ]
++ "neoforge:conditions": [{"type": "neoforge:false"}],
+  "type": "farmingforblockheads:market",
+  "category": "farmingforblockheads:seeds",
+  "preset": "actuallyadditions:seeds",
+  "result": {
+    "item": "actuallyadditions:coffee_seeds"
+  }
 }
 ```
 
 - __ignoreWarning(Object obj)__
-  - Suppresses warnings for selected recipes during this run. No JSON changes.
+  - Suppresses warnings for selected recipes. Useful for edge cases like Silent Gear ingredients that are evaluated in a later stage, so you can silence them.
 
 ---
 
