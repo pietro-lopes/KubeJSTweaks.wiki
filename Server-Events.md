@@ -146,45 +146,103 @@ Changes (at key `results`)
 
 ### RecipeEntry methods
 
-Record components: `id()` (ResourceLocation), `json()` (JsonObject)
+A recipe entry is what is returned from the getEntry for example.
+You can call `id()` to get the id of the recipe or `json()` to get the json object.
+
+Also there are many methods that also exists on the top class, for example:
+- __ignoreWarning()__
+- __disable()__
+- __fixItemAtKey(String key)__
+- __fixCondition()__
+
+Examples:
+```js
+event.getEntry("modid:path").forEach(entry => entry.ignoreWarning())
+event.getEntry("modid:path2").forEach(entry => entry.disable())
+event.getEntry("modid:path3").forEach(entry => entry.fixItemAtKey("results"))
+event.getEntry("modid:path3").forEach(entry => entry.fixCondition())
+
+```
+
 
 - __fromPath(String path)__ and __fromPath(String path, String expectedValue)__
-  - Navigate by dotted path with optional array indices, returning parent/current pair; with optional terminal value check. No JSON changes.
+  - Navigate by dotted path with optional array indices, returns an optional pair (first is the parent json, second is the value itself); with optional terminal value check.
 
-- __ignoreWarning()__
-  - Suppress warnings for this specific recipe. No JSON changes.
+Example: You want to walk `key` -> `/` -> `categories`
+```json
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "misc",
+	"group": "silentgear:blueprints/necklace",
+	"key": {
+		"#": {
+			"tag": "silentgear:blueprint_paper"
+		},
+		"/": {
+			"type": "silentgear:material",
+			"categories": [
+				"metal"
+			],
+			"gear_type": "silentgear:curio",
+			"part_type": "silentgear:main"
+		}
+	},
+	"pattern": [
+		"/#/",
+		"# #",
+		"###"
+	],
+	"result": {
+		"count": 1,
+		"id": "silentgear:necklace_blueprint"
+	}
+}
+```
+```js
+event.getEntry("...").forEach(entry => {
+  entry.fromPath("key./.categories").ifPresent(result => result.second.add("my_new_category_item"))
+  // result.first is the parent ("/", json object)
+  // result.second is value of categories (a json array)
 
-- __disable()__
-  - Same effect as class-level disable: merges `{ "neoforge:conditions": [ { "type": "neoforge:false" } ] }`.
+  // You can also add a value to be checked and only returns the value if it checks true
+  entry.fromPath("key./.gear_type", "silentgear:curio").ifPresent(result => // so something with it)
 
-- __fixItemAtKey(String key)__
-  - Same transformation as class-level `fixItemAtKey`.
+})
+```
 
 - __replaceValueAtKey(String root, String key, String oldValue, String newValue)__
   - Under top-level `root`, find `key` occurrences and replace exact matches of `oldValue` with `newValue`.
   - `newValue` is parsed leniently: valid JSON inserts as JSON, otherwise as a string.
-  - Example (root = `ingredients`, key = `key`):
-```json
-{
-  "ingredients": [
-    { "key": "minecraft:stick" },
-    { "key": "minecraft:planks" }
-  ],
-  "key": "minecraft:planks"
-}
-```
-```json
-{
-  "ingredients": [
-    { "key": "minecraft:stick" },
-    { "key": "minecraft:oak_planks" }
-  ],
-  "key": "minecraft:planks"
-}
-```
 
-- __fixCondition()__
-  - Same migration as class-level `fixCondition`.
+```js
+event.replaceValueAtKey("key", "tag", "c:glass/colorless", "c:glass_blocks/colorless")
+```
+```diff
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "misc",
+	"key": {
+		"#": {
+			"item": "productivetrees:time_traveller_planks"
+		},
+		"I": {
+-                       "tag": "c:glass/colorless"
++                       "tag": "c:glass_blocks/colorless"
+		},
+		"S": {
+			"tag": "c:strings"
+		}
+	},
+	"pattern": [
+		"###",
+		"SIS",
+		"###"
+	],
+	"result": {
+		"id": "productivetrees:time_traveller_display"
+	}
+}
+```
 
 - __renameKey(String oldKey, String newKey, boolean toArray)__
   - If `oldKey` exists, adds `newKey` with the same value; wraps into an array if `toArray` and not already an array. Does not remove `oldKey`.
