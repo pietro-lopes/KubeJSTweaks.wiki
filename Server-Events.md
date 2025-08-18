@@ -171,35 +171,35 @@ event.getEntry("modid:path3").forEach(entry => entry.fixCondition())
 Example: You want to walk `key` -> `/` -> `categories`
 ```json
 {
-	"type": "minecraft:crafting_shaped",
-	"category": "misc",
-	"group": "silentgear:blueprints/necklace",
-	"key": {
-		"#": {
-			"tag": "silentgear:blueprint_paper"
-		},
-		"/": {
-			"type": "silentgear:material",
-			"categories": [
-				"metal"
-			],
-			"gear_type": "silentgear:curio",
-			"part_type": "silentgear:main"
-		}
-	},
-	"pattern": [
-		"/#/",
-		"# #",
-		"###"
-	],
-	"result": {
-		"count": 1,
-		"id": "silentgear:necklace_blueprint"
-	}
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "group": "silentgear:blueprints/necklace",
+  "key": {
+    "#": {
+      "tag": "silentgear:blueprint_paper"
+    },
+    "/": {
+      "type": "silentgear:material",
+      "categories": [
+        "metal"
+      ],
+      "gear_type": "silentgear:curio",
+      "part_type": "silentgear:main"
+    }
+  },
+  "pattern": [
+    "/#/",
+    "# #",
+    "###"
+  ],
+  "result": {
+    "count": 1,
+    "id": "silentgear:necklace_blueprint"
+  }
 }
 ```
 ```js
-event.getEntry("...").forEach(entry => {
+event.getEntry("modid:path").forEach(entry => {
   entry.fromPath("key./.categories").ifPresent(result => result.second.add("my_new_category_item"))
   // result.first is the parent ("/", json object)
   // result.second is value of categories (a json array)
@@ -215,122 +215,207 @@ event.getEntry("...").forEach(entry => {
   - `newValue` is parsed leniently: valid JSON inserts as JSON, otherwise as a string.
 
 ```js
-event.replaceValueAtKey("key", "tag", "c:glass/colorless", "c:glass_blocks/colorless")
+// This will start at root "key", looking for "tag" that contains value "c:glass/colorless" and replace with "c:glass_blocks/colorless"
+event.getEntry("modid:path").forEach(entry => entry.replaceValueAtKey("key", "tag", "c:glass/colorless", "c:glass_blocks/colorless"))
 ```
 ```diff
 {
-	"type": "minecraft:crafting_shaped",
-	"category": "misc",
-	"key": {
-		"#": {
-			"item": "productivetrees:time_traveller_planks"
-		},
-		"I": {
--                       "tag": "c:glass/colorless"
-+                       "tag": "c:glass_blocks/colorless"
-		},
-		"S": {
-			"tag": "c:strings"
-		}
-	},
-	"pattern": [
-		"###",
-		"SIS",
-		"###"
-	],
-	"result": {
-		"id": "productivetrees:time_traveller_display"
-	}
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "#": {
+      "item": "productivetrees:time_traveller_planks"
+    },
+    "I": {
+-     "tag": "c:glass/colorless"
++     "tag": "c:glass_blocks/colorless"
+    },
+    "S": {
+      "tag": "c:strings"
+    }
+  },
+  "pattern": [
+    "###",
+    "SIS",
+    "###"
+  ],
+  "result": {
+    "id": "productivetrees:time_traveller_display"
+  }
 }
 ```
 
 - __renameKey(String oldKey, String newKey, boolean toArray)__
-  - If `oldKey` exists, adds `newKey` with the same value; wraps into an array if `toArray` and not already an array. Does not remove `oldKey`.
-  - Before → After:
-```json
-{ "ingredient": { "item": "minecraft:stick" } }
+  - If `oldKey` exists, adds `newKey` with the same value; wraps into an array if `toArray` and not already an array. Removes `oldKey`.
+
+```js
+event.getEntry("modid:path").forEach(entry => {
+  entry.renameKey("result", "results", true)
+  entry.renameKey("ingredient", "ingredients", true)
+})
 ```
-```json
+
+```diff
 {
-  "ingredient": { "item": "minecraft:stick" },
-  "ingredients": [ { "item": "minecraft:stick" } ]
+  "type": "createaddition:charging",
+- "ingredient": {
++ "ingredients": [{
+    "item": "ae2:certus_quartz_crystal"
+- },
++ }],
+- "result": {
++ "results": [{
+    "count": 1,
+    "id": "ae2:charged_certus_quartz_crystal"
+- },
++ }],
+  "energy": 10000,
+  "max_charge_rate": 200,
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "ae2"
+    }
+  ]
 }
 ```
 
 - __addItemTagCondition(String tag)__
   - Adds `neoforge:not` of `neoforge:tag_empty` for the given tag under `neoforge:conditions`.
-  - Before → After:
-```json
-{ "type": "modid:recipe" }
+
+```js
+event.getEntry("modid:path").forEach(entry => entry.addItemTagCondition("c:ingots/copper"))
 ```
-```json
+```diff
 {
   "type": "modid:recipe",
-  "neoforge:conditions": [
-    { "type": "neoforge:not", "value": { "type": "neoforge:tag_empty", "tag": "c:ingots/copper" } }
-  ]
++ "neoforge:conditions": [
++   { "type": "neoforge:not", "value": { "type": "neoforge:tag_empty", "tag": "c:ingots/copper" } }
++ ]
 }
 ```
 
 - __addConditionsFromKey(String key)__
   - Scans under `key` and adds conditions:
-    - `item` or `id` → `neoforge:item_exists`
+    - `item` (ingredients) or `id` (itemstacks) → `neoforge:item_exists`
     - `tag` → `neoforge:not` of `neoforge:tag_empty`
-  - Before → After:
-```json
-{
-  "ingredients": [
-    { "item": "minecraft:stick" },
-    { "tag": "c:ingots/iron" }
-  ]
-}
+
+```js
+event.getEntry("modid:path").forEach(entry => entry.addConditionsFromKey("ingredients")})
 ```
-```json
+```diff
 {
++ "neoforge:conditions": [
++   { "type": "neoforge:not", "value": { "type": "neoforge:tag_empty", "tag": "minecraft:small_flowers" } },
++   { "type": "neoforge:not", "value": { "type": "neoforge:tag_empty", "tag": "create:upgrade_aquatic/coral" } },
++   { "type": "neoforge:item_exists", "item": "minecraft:bone_meal" }
++ ],
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
   "ingredients": [
-    { "item": "minecraft:stick" },
-    { "tag": "c:ingots/iron" }
+    {
+      "tag": "minecraft:small_flowers"
+    },
+    {
+      "tag": "minecraft:small_flowers"
+    },
+    {
+      "tag": "create:upgrade_aquatic/coral"
+    },
+    {
+      "item": "minecraft:bone_meal"
+    }
   ],
-  "neoforge:conditions": [
-    { "type": "neoforge:item_exists", "item": "minecraft:stick" },
-    { "type": "neoforge:not", "value": { "type": "neoforge:tag_empty", "tag": "c:ingots/iron" } }
-  ]
+  "result": {
+    "count": 2,
+    "id": "create:tree_fertilizer"
+  }
 }
 ```
 
 - __addModConditionFromType()__
-  - If top-level `type` is a namespaced id, adds `neoforge:mod_loaded` with the namespace as `modid`.
-  - Before → After:
-```json
-{ "type": "modid:recipe_kind" }
+  - Adds `neoforge:mod_loaded` with the namespace as `modid`.
+
+```js
+event.getEntry("modid:path").forEach(entry => entry.addModConditionFromType())
 ```
-```json
+```diff
 {
-  "type": "modid:recipe_kind",
-  "neoforge:conditions": [ { "type": "neoforge:mod_loaded", "modid": "modid" } ]
++ "neoforge:conditions": [
++   { "type": "neoforge:mod_loaded", "modid": "elementalcraft" },
++ ],
+  "type": "elementalcraft:pureinfusion",
+  "element_amount": 60000,
+  "ingredients": {
+    "air": {
+      "type": "productivebees:component",
+      "components": {
+        "minecraft:entity_data": {
+          "type": "productivebees:air_crystal",
+          "id": "productivebees:configurable_bee"
+        }
+      },
+      "items": "productivebees:spawn_egg_configurable_bee"
+    },
+    "earth": {
+      "type": "productivebees:component",
+      "components": {
+        "minecraft:entity_data": {
+          "type": "productivebees:earth_crystal",
+          "id": "productivebees:configurable_bee"
+        }
+      },
+      "items": "productivebees:spawn_egg_configurable_bee"
+    },
+    "fire": {
+      "type": "productivebees:component",
+      "components": {
+        "minecraft:entity_data": {
+          "type": "productivebees:fire_crystal",
+          "id": "productivebees:configurable_bee"
+        }
+      },
+      "items": "productivebees:spawn_egg_configurable_bee"
+    },
+    "pure_infuser": {
+      "item": "elementalcraft:pure_element_holder_core"
+    },
+    "water": {
+      "type": "productivebees:component",
+      "components": {
+        "minecraft:entity_data": {
+          "type": "productivebees:water_crystal",
+          "id": "productivebees:configurable_bee"
+        }
+      },
+      "items": "productivebees:spawn_egg_configurable_bee"
+    }
+  },
+  "output": {
+    "components": {
+      "minecraft:entity_data": {
+        "type": "productivebees:pure_crystal",
+        "id": "productivebees:configurable_bee"
+      }
+    },
+    "count": 1,
+    "id": "productivebees:spawn_egg_configurable_bee"
+  }
 }
 ```
 
 - __addItemCondition(String item)__
   - Adds `neoforge:item_exists` for the given `item`.
-  - Before → After:
-```json
-{ "type": "modid:recipe" }
+
+```js
+event.getEntry("modid:path").forEach(entry => entry.addItemCondition("alltheores:aluminum_rod"))
 ```
-```json
+```diff
 {
   "type": "modid:recipe",
-  "neoforge:conditions": [ { "type": "neoforge:item_exists", "item": "minecraft:stick" } ]
++ "neoforge:conditions": [ { "type": "neoforge:item_exists", "item": "alltheores:aluminum_rod" } ]
 }
 ```
 
----
 
-### Quick usage patterns
-
-- __Disable all recipes from a mod__: `disable("@modid")`
-- __Convert legacy conditions across matches__: `fixCondition(/modid:.*_recipe/)`
-- __Fix item/id under key__: `fixItemAtKey("@modid", "ingredients")`
-- __Add mod condition from recipe type__:
-  - `getEntry("@modid").forEach(RecipeEntry::addModConditionFromType)`
 
