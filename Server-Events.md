@@ -27,6 +27,11 @@ Those are the accepted arguments
 
 ### Methods of the event
 
+*Note: Use some markdown viewer extension like*
+
+[Markdown Viewer for Firefox](https://addons.mozilla.org/en-US/firefox/addon/markdown-viewer-chrome/)
+
+[Markdown Viewer for Chrome](https://chromewebstore.google.com/detail/markdown-viewer/ckkdlimhmcjmikdlpkmbgfkaikojcbjk)
 - __dumpErroringRecipes()__
   - Enables dumping of erroring recipes for diagnostics.
 
