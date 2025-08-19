@@ -1,6 +1,15 @@
 ## noOp
 
-WIP
+Use this event to disable stuff, example:
+```js
+KubeJSTweaks.noOp(event => {
+    event.recipes("minecraft:anvil") // disables this recipe
+    event.lootTables("minecraft:gameplay/fishing/junk") // disables this loot
+    event.lootTablesBlock("minecraft:birch_log") // disables this loot
+    event.biomeModifiers("mekanism:lead") // disable this biome modifier
+    event.json("kubejs:some/random/path", {}) // create/replace that path with an empty json
+})
+```
 
 ## beforeRecipes
 
