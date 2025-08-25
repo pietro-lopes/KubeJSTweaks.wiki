@@ -15,10 +15,14 @@ KubeJSTweaks.noOp(event => {
 
 This event is meant to be used to edit jsons directly when you need to fix something that modders forgot or did wrong, like a mod check, item check, tag check, fix typos, update legacy codecs, etc...
 
+Real examples: 
+- [ATM10](https://github.com/AllTheMods/ATM-10/blob/main/kubejs/server_scripts/Tweaks/recipes_fix.js)
+- [ATM10Sky](https://github.com/AllTheMods/All-the-mods-10-Sky/blob/main/kubejs/server_scripts/tweaks/recipes_fix.js)
+
 ### Usage
 
 ```js
-ServerEvents.beforeRecipes(event => {
+KubeJSTweaks.beforeRecipes(event => {
   event.dumpErroringRecipes() // will dump a markdown at local/kubejstweaks/erroring_recipes.md
   event.getEntry("...").forEach(entry => entry...)
   // see below for more methods
