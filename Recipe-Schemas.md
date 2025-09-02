@@ -11,7 +11,7 @@ ServerEvents.recipes(event => {
 <img width="615" height="538" alt="image" src="https://github.com/user-attachments/assets/706b50d1-1b6b-4db9-bd40-322980bf30cb" />
 
 ```js
-  // required: ingredient, max_amplifier
+  // required: ingredient, max_amplifier (number)
   // optional: .effects([{effect: mod:effect_here, amplifier: number, duration: ticks},{...}])
   // optional: .extra_text("Some text description")
   aa.coffee_ingredient("silentgear:axe", 3)
@@ -50,11 +50,27 @@ ServerEvents.recipes(event => {
     .extra_text("Some Extra Text here?")
 ```
 ### color_change
+Atomic Reconstructor with Lens of Color
+
+<img width="541" height="623" alt="image" src="https://github.com/user-attachments/assets/275c56d3-978a-4146-bf47-5becd21944c3" />
+
+```js
+  // required: result (itemstack), ingredient
+  aa.color_change("immersiveengineering:treated_wood_vertical", "mekanism:creative_chemical_tank")
+  aa.color_change("minecraft:potion", "#minecraft:wooden_slabs")
+  aa.color_change("minecraft:enchanted_book", "#c:storage_blocks/raw_zinc")
+```
 
 ### copy_nbt
+Works like a smithing table but on crafting table that preserves NBT/Components of a target item
 
+```js
+  // Same as any shaped recipe, but the target to be copied the NBT from needs to be:
+  // {type: "actuallyadditions:target_nbt", base: JsonIO.toObject(Ingredient.of("mod_id:item_id"))}
+  aa.copy_nbt("minecraft:netherite_chestplate",["NNN","NDN","NNN"],{N:"minecraft:netherite_ingot", D: {type: "actuallyadditions:target_nbt", base: JsonIO.toObject(Ingredient.of("minecraft:diamond_chestplate"))}})
+```
 ### copy_nbt_shapeless
-
+Same as above but with shapeless recipe.
 ### crushing
 
 ### empowering
