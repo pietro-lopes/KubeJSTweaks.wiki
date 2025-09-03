@@ -1,4 +1,4 @@
-You should prefer to use Addons when available, as they adds more support to the mod and can customize recipe arguments for easier usage.
+You should prefer to use Addons when available, as they add more support to the mod and can customize recipe arguments for easier usage.
 
 Addons available:
 
