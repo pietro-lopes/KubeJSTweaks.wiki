@@ -1,4 +1,13 @@
+You should prefer to use Addons when available, as they adds more support to the mod and can customize recipe arguments for easier usage.
+
+Addons available:
+
+[KubeJS Actually Additions - by Relentless](https://www.curseforge.com/minecraft/mc-mods/kubejs-actually-additions)
+
+If you apply the addon, you need to check their doc on how they work on the recipes, as those will probably NOT be the same as here.
+
 # Actually Additions (actuallyadditions)
+Supports filtering/replace by input/output: **Yes**
 
 ```js
 ServerEvents.recipes(event => {
@@ -20,34 +29,6 @@ ServerEvents.recipes(event => {
   aa.coffee_ingredient("#silentgear:blueprints/trident", 1)
     .effects([{"effect":"ars_nouveau:immolate","amplifier":1,"duration":133}])
     .extra_text("Some Extra Text here?")
-
-  aa.coffee_ingredient("minecraft:vine", 5)
-  aa.coffee_ingredient("#c:dyed/purple", 5)
-    .effects([{"effect":"apothic_attributes:bleeding","amplifier":2,"duration":194},{"effect":"ars_nouveau:gravity","amplifier":3,"duration":92},{"effect":"minecraft:infested","amplifier":1,"duration":104}])
-  aa.coffee_ingredient("#c:storage_blocks/insanite", 5)
-    .effects([{"effect":"immersiveengineering:conductive","amplifier":0,"duration":34},{"effect":"minecraft:dolphins_grace","amplifier":1,"duration":37},{"effect":"irons_spellbooks:ascension","amplifier":4,"duration":107},{"effect":"irons_spellbooks:chilled","amplifier":0,"duration":149},{"effect":"immersiveengineering:flammable","amplifier":5,"duration":126},{"effect":"minecraft:health_boost","amplifier":5,"duration":103}])
-   .extra_text("Some Extra Text here?")
-
-  aa.coffee_ingredient("minecraft:sunflower", 5)
-  aa.coffee_ingredient("#c:foods/raw_salmon", 4)
-    .effects([{"effect":"apothic_attributes:detonation","amplifier":3,"duration":84},{"effect":"minecraft:unluck","amplifier":0,"duration":163},{"effect":"ars_nouveau:mana_regen","amplifier":3,"duration":41}])
-  aa.coffee_ingredient("justdirethings:celestigem", 1)
-    .effects([{"effect":"minecraft:absorption","amplifier":0,"duration":195},{"effect":"ars_nouveau:shocked","amplifier":5,"duration":40}])
-    .extra_text("Some Extra Text here?")
-
-  aa.coffee_ingredient("allthecompressed:honey_block_8x", 2)
-  aa.coffee_ingredient("#silentgear:grader_catalysts/tier1", 5)
-    .effects([{"effect":"irons_spellbooks:angel_wings","amplifier":0,"duration":134},{"effect":"apothic_attributes:knowledge","amplifier":2,"duration":121},{"effect":"irons_spellbooks:thunderstorm","amplifier":3,"duration":66},{"effect":"immersiveengineering:slippery","amplifier":1,"duration":30}])
-  aa.coffee_ingredient("#c:sands/colorless", 4)
-    .effects([{"effect":"minecraft:infested","amplifier":5,"duration":177},{"effect":"minecraft:levitation","amplifier":5,"duration":173}])
-    .extra_text("Some Extra Text here?")
-
-  aa.coffee_ingredient("industrialforegoing:sewage_composter", 2)
-  aa.coffee_ingredient("#c:gems/black_quartz", 1)
-    .effects([{"effect":"immersiveengineering:flammable","amplifier":0,"duration":169},{"effect":"ars_nouveau:shielding","amplifier":5,"duration":89},{"effect":"minecraft:mining_fatigue","amplifier":4,"duration":91},{"effect":"irons_spellbooks:heartstop","amplifier":2,"duration":152},{"effect":"ars_nouveau:snared","amplifier":0,"duration":35},{"effect":"ars_nouveau:magic_find","amplifier":4,"duration":88},{"effect":"ars_nouveau:magic_find","amplifier":3,"duration":165},{"effect":"immersiveengineering:stunned","amplifier":4,"duration":147}])
-  aa.coffee_ingredient("ae2:name_press", 1)
-    .effects([{"effect":"irons_spellbooks:blight","amplifier":3,"duration":44},{"effect":"minecraft:unluck","amplifier":0,"duration":93}])
-    .extra_text("Some Extra Text here?")
 ```
 ### color_change
 Atomic Reconstructor with Lens of Color
@@ -56,9 +37,7 @@ Atomic Reconstructor with Lens of Color
 
 ```js
   // required: result (itemstack), ingredient
-  aa.color_change("immersiveengineering:treated_wood_vertical", "mekanism:creative_chemical_tank")
-  aa.color_change("minecraft:potion", "#minecraft:wooden_slabs")
-  aa.color_change("minecraft:enchanted_book", "#c:storage_blocks/raw_zinc")
+  aa.color_change("minecraft:yellow_shulker_box", "minecraft:orange_shulker_box")
 ```
 
 ### copy_nbt
@@ -73,6 +52,16 @@ Works like a smithing table but on crafting table that preserves NBT/Components 
 Same as above but with shapeless recipe.
 ### crushing
 
+```js
+  // required: results, ingredient
+  // result without secondary should be with {stack:"empty",chance:0} as secondary:
+  // [{"stack":"2x minecraft:apple"},{stack:"empty",chance:0}]
+  // with secondary should be like this:
+  // [{"stack":"4x minecraft:dirt"},{"stack":"8x minecraft::pumpkin_seeds","chance":0.25}]
+  aa.crushing([{"stack":"62x enderio:clear_glass_ep_purple"},{"stack":"3x everycomp:c/twilightforest/mining_window_pane","chance":0.442056}], "#c:ingots/redstone_alloy")
+  aa.crushing([{"stack":"33x actuallyadditions:phantom_liquiface"},{"stack":"empty","chance":0}], "allthecompressed:glass_7x")
+  aa.crushing([{"stack":"33x enderio:extraction_speed_upgrade_3"},{"stack":"empty","chance":0}], "irons_spellbooks:scroll")
+```
 ### empowering
 
 ### fermenting
