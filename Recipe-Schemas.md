@@ -64,6 +64,27 @@ Same as above but with shapeless recipe.
 ```
 ### empowering
 
+```js
+  // required: result (itemstack 1 qty only), base (ingredient on empowering), modifiers (4 ingredients, one on each display stand)
+  // optional: .color(hex) like .color(0xFFEEBB), default is 0xFFFFFF
+  // optional: .energy(number), default is 5000
+  // optional: .duration(ticks_number), default is 50
+  // for reference: AA uses 50 ticks and 5000 energy for non-block items
+  // for reference: AA uses 500 ticks and 50000 energy for block items
+
+  aa.empowering("immersiveengineering:siren", "create:propeller", ["#sereneseasons:winter_crops","#minecraft:fences","#c:coal","immersiveengineering:toolupgrade_railgun_scope"])
+  aa.empowering("everycomp:c/twilightforest/mangrove_window_pane", "#c:obsidians/normal", ["ae2:light_gray_smart_dense_cable","minecraft:blackstone_slab","minecraft:stripped_mangrove_log","#enderio:fused_quartz"])
+    .color(0xA3DA49)
+  aa.empowering("create:raw_zinc_block", "#enderio:clear_glass_da", ["#create:sandpaper","#c:sheetmetals/lead","#ars_nouveau:magic_boots","immersiveengineering:stick_iron"])
+    .color(0xE2AEB4)
+    .energy(25694)
+  aa.empowering("minecraft:acacia_stairs", "#c:buckets/hydrogen_chloride", ["farmersdelight:melon_popsicle","#c:plastics","#c:storage_blocks/tomato","minecraft:bamboo_slab"])
+    .color(0xBC4E48)
+    .energy(49442)
+    .duration(381)
+
+```
+
 ### fermenting
 
 ### laser
