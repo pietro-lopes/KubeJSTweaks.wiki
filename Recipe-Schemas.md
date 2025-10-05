@@ -86,7 +86,15 @@ Same as above but with shapeless recipe.
 ```
 
 ### fermenting
+```js
+  // required: result (fluid_stack), ingredient (fluid_stack)
+  // optional: .duration(ticks_number), default is 100
+  // for reference: AA uses 80mb per 100 ticks
 
+  aa.fermenting("80x justdirethings:refined_t4_fluid_source", "80x immersiveengineering:high_power_biodiesel")
+  aa.fermenting("80x enderio:fluid_dew_of_the_void_still", "80x irons_spellbooks:rare_ink").duration(100)
+
+```
 ### laser
 
 ### liquid_fuel
