@@ -96,7 +96,13 @@ Same as above but with shapeless recipe.
 
 ```
 ### laser
+```js
+  // required: result (itemstack, 1x), ingredient, energy cost
 
+  aa.laser("ars_nouveau:sourcestone", "#c:raw_materials/replica", 4598)
+  aa.laser("industrialforegoing:conveyor_blinking_upgrade", "silentgear:hammer", 14681)
+
+```
 ### liquid_fuel
 
 ### mining_lens
